@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Semana del Marketing · 14 diciembre 2026</title>
+<meta name="description" content="Antes de pensar, sentimos. Semana del Marketing, 14 de diciembre de 2026.">
+<meta name="theme-color" content="#0b0a0c">
+<meta property="og:title" content="Semana del Marketing">
+<meta property="og:description" content="Antes de pensar, sentimos. 14 de diciembre de 2026.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aussiefabiote.github.io/semana-del-marketing/">
+<meta property="og:image" content="https://aussiefabiote.github.io/semana-del-marketing/img/og.jpg">
+<meta property="og:image:width" content="900">
+<meta property="og:image:height" content="1272">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://aussiefabiote.github.io/semana-del-marketing/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0a0c'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23e5484d'/%3E%3Ccircle cx='19' cy='18' r='7' fill='%235bd16a' opacity='.8'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="fonts/gloock-latin.woff2" crossorigin>
+<link rel="preload" as="image" href="img/nebulosa.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="track" id="track">
+  <div class="stage" id="stage">
+    <canvas class="stars" id="stars" aria-hidden="true"></canvas>
+
+    <div class="glows" aria-hidden="true">
+      <div class="glow" data-color="#e5484d"></div>
+      <div class="glow" data-color="#f28c38"></div>
+      <div class="glow" data-color="#e8d44d"></div>
+      <div class="glow" data-color="#5bd16a"></div>
+      <div class="glow" data-color="#3fa9d6"></div>
+      <div class="glow" data-color="#8b5cf6"></div>
+    </div>
+
+    <img class="neb neb-a" id="nebA" src="img/nebulosa.jpg" alt="" aria-hidden="true">
+    <img class="neb neb-b" id="nebB" src="img/nebulosa.jpg" alt="" aria-hidden="true">
+
+    <!-- Salida: todo estaba dentro de un ojo; el ojo es un vídeo; el vídeo es uno más de un collage -->
+    <div class="wall" id="wall" aria-hidden="true">
+      <video id="mosaic" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback></video>
+    </div>
+
+    <div class="eye-stage" id="eyeStage" aria-hidden="true">
+      <video id="eyeBig" data-src="video/ojo.mp4" data-poster="video/ojo.jpg" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback></video>
+    </div>
+
+    <div class="space" id="space">
+      <!-- Apertura: el cartel -->
+      <p class="plane box" data-t="0" data-x="-14" data-y="-8"><span>Semana</span></p>
+      <p class="plane box" data-t="0.004" data-x="16" data-y="9"><span>del Marketing</span></p>
+
+      <!-- Entrar en la nube -->
+      <p class="plane say" data-t="0.10" data-x="-10" data-y="-6">Antes de pensar,</p>
+      <p class="plane say big it" data-t="0.145" data-x="8" data-y="6">sentimos.</p>
+      <p class="plane say" data-t="0.19" data-x="10" data-y="-10">Un color</p>
+      <p class="plane say" data-t="0.235" data-x="-8" data-y="8">puede ser un recuerdo.</p>
+
+      <!-- Emociones: un color de la nube cada una -->
+      <p class="plane emo" data-t="0.29" data-x="-12" data-y="-4" data-glow="0"><small>rojo</small><span>deseo</span></p>
+      <p class="plane emo" data-t="0.335" data-x="12" data-y="6" data-glow="1"><small>naranja</small><span>impulso</span></p>
+      <p class="plane emo" data-t="0.38" data-x="-10" data-y="8" data-glow="2"><small>amarillo</small><span>atención</span></p>
+      <p class="plane emo" data-t="0.425" data-x="12" data-y="-8" data-glow="3"><small>verde</small><span>calma</span></p>
+      <p class="plane emo" data-t="0.47" data-x="-12" data-y="4" data-glow="4"><small>azul</small><span>confianza</span></p>
+      <p class="plane emo" data-t="0.515" data-x="10" data-y="-4" data-glow="5"><small>violeta</small><span>imaginación</span></p>
+
+      <!-- La idea -->
+      <p class="plane say" data-t="0.57" data-x="-6" data-y="-8">El marketing no vende cosas.</p>
+      <p class="plane say big it" data-t="0.615" data-x="6" data-y="6">Mueve lo que sientes.</p>
+      <p class="plane say huge it" data-t="0.665" data-x="0" data-y="0">Siente.</p>
+    </div>
+
+    <!-- Cierre sobre el collage -->
+    <div class="outro" id="outro">
+      <h1 class="title"><span class="box">Semana</span>
+      <span class="box box-2">del Marketing</span></h1>
+      <p class="slogan">Nosotros <em>sentimos</em></p>
+    </div>
+
+    <p class="date" id="date">14 Diciembre 2026</p>
+    <p class="hint" id="hint" aria-hidden="true"><span class="hint-line"></span>desliza</p>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

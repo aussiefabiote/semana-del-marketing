@@ -1,0 +1,94 @@
+@font-face{font-family:'Gloock';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/gloock-latin.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin.woff2) format('woff2')}
+:root{
+  --ink:#0b0a0c;
+  --paper:#ffffff;
+  --text:#f4f1ec;
+  --muted:#b9b4ad;
+  --serif:'Gloock', 'Times New Roman', serif;
+  --sans:'Inter', system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--text)}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+
+/* La pista larga da el recorrido; el escenario se queda fijo y la cámara "avanza". */
+/* vh primero como respaldo para navegadores sin svh (iOS < 15.4, Android antiguos) */
+.track{position:relative;height:1400vh;height:1400svh}
+.stage{position:-webkit-sticky;position:sticky;top:0;height:100vh;height:100svh;width:100%;overflow:hidden;background:var(--ink)}
+
+/* Capas: estrellas (0, o 3 dentro del ojo) · collage (1) · ojo (2) · frases (4) · cierre (5) · fecha y aviso (6) */
+.stars{position:absolute;top:0;left:0;width:100%;height:100%;display:block;z-index:0}
+
+.glows{position:absolute;inset:0;pointer-events:none}
+.glow{position:absolute;inset:-20%;opacity:0;will-change:opacity}
+
+.neb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;
+  transform-origin:50% 48%;will-change:transform,opacity;user-select:none}
+.neb-b{mix-blend-mode:screen;opacity:0}
+
+/* El espacio 3D donde viven los planos */
+.space{position:absolute;inset:0;perspective:900px;perspective-origin:50% 50%;pointer-events:none}
+.plane{position:absolute;left:50%;top:50%;margin:0;will-change:transform,opacity;opacity:0;
+  transform:translate(-50%,-50%);text-align:center;backface-visibility:hidden}
+
+/* Cajas blancas: el gesto del cartel */
+.box{display:inline-block;background:var(--paper);color:#0b0a0c;font-family:var(--serif);
+  font-size:clamp(34px,9vw,92px);line-height:1;padding:.16em .42em .2em;white-space:nowrap;letter-spacing:-.005em}
+.box span{display:block}
+
+.say{font-family:var(--serif);font-size:clamp(30px,8vw,78px);line-height:1.04;color:var(--text);
+  width:min(88vw,900px);text-wrap:balance;text-shadow:0 2px 30px rgba(0,0,0,.45)}
+.say.big{font-size:clamp(48px,14vw,150px)}
+.say.it{font-style:italic}
+.say.small{font-family:var(--sans);font-size:clamp(17px,4.4vw,26px);line-height:1.45;color:var(--text);font-weight:400}
+
+.emo{display:flex;flex-direction:column;align-items:center;gap:.35em}
+.emo small{font-family:var(--sans);font-size:clamp(12px,3.2vw,15px);letter-spacing:.32em;text-transform:uppercase;color:var(--text);opacity:.85}
+.emo span{font-family:var(--serif);font-size:clamp(56px,17vw,190px);line-height:.95;color:var(--text);
+  text-shadow:0 4px 50px rgba(0,0,0,.35)}
+
+.say.huge{font-size:clamp(72px,24vw,260px)}
+
+/* Collage: UN vídeo-mosaico (14 clips) + el ojo encima de su celda central.
+   La cámara sale de la pupila del ojo y se aleja. Capas: collage 1 · ojo 2 · estrellas 3 (dentro del ojo) */
+.wall{position:absolute;top:0;left:0;width:100%;height:100%;background:#000 center/cover no-repeat;
+  transform-origin:50% 50%;will-change:transform;visibility:hidden;z-index:1}
+.wall video,.eye-stage video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block}
+.eye-stage{position:absolute;z-index:2;overflow:hidden;background:#000 center/cover no-repeat;
+  transform-origin:50% 50%;will-change:transform;visibility:hidden}
+
+.space{z-index:4}
+
+/* Cierre sobre el collage */
+.outro{position:absolute;top:0;left:0;width:100%;height:100%;z-index:5;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:0 6vw;opacity:0;visibility:hidden;pointer-events:none;
+  background:radial-gradient(75% 60% at 50% 50%,rgba(11,10,12,.8),rgba(11,10,12,.4))}
+.title{margin:0;display:flex;flex-direction:column;gap:clamp(10px,2vh,18px);font-weight:400;font-size:inherit}
+.title .box{align-self:flex-start;transform:translateX(-10%)}
+.title .box-2{align-self:flex-end;transform:translateX(8%)}
+.slogan{margin:clamp(22px,4.5vh,44px) 0 0;font-family:var(--serif);font-size:clamp(30px,8.4vw,72px);line-height:1.1;
+  color:var(--text);text-align:center;text-shadow:0 2px 24px rgba(0,0,0,.5)}
+/* «sentimos» con los colores de la nebulosa, en movimiento continuo */
+.slogan em{font-style:italic;padding:0 .04em;
+  background:linear-gradient(90deg,#e5484d,#f28c38,#e8d44d,#5bd16a,#3fa9d6,#8b5cf6,#e5484d) 0 50%/200% 100% repeat-x;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  text-shadow:none;animation:arcoiris 5s linear infinite}
+@keyframes arcoiris{to{background-position:200% 50%}}
+
+.date{position:absolute;z-index:6;left:20px;left:max(20px,5vw);bottom:24px;bottom:max(22px,4.5svh,env(safe-area-inset-bottom));
+  margin:0;font-family:var(--serif);font-size:clamp(22px,5.6vw,40px);color:var(--text);will-change:opacity}
+
+.hint{position:absolute;z-index:6;right:20px;right:max(20px,5vw);bottom:28px;bottom:max(26px,5svh,env(safe-area-inset-bottom));margin:0;display:flex;align-items:center;gap:10px;
+  font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);will-change:opacity;
+  transition:opacity 300ms cubic-bezier(0.23,1,0.32,1)}
+.hint-line{display:block;width:1px;height:34px;background:linear-gradient(var(--muted),transparent);
+  animation:drip 1.8s cubic-bezier(0.77,0,0.175,1) infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0);opacity:1}60%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+
+/* Movimiento reducido: sin viaje en profundidad, solo fundidos */
+@media (prefers-reduced-motion: reduce){
+  .hint-line{animation:none}
+  .neb-b{display:none}
+  .slogan em{animation:none}
+}
