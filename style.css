@@ -7,7 +7,10 @@
   --muted:#b9b4ad;
   --serif:'Gloock', 'Times New Roman', serif;
   --sans:'Inter', system-ui, sans-serif;
+  /* Apertura como el cartel: lado del cuadrado de las ondas (caben enteras: a lo ancho en móvil, a lo alto en ordenador) */
+  --box:min(calc(100vw - 32px), 92vh);
 }
+@supports (height:100svh){:root{--box:min(calc(100vw - 32px), 92svh)}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--ink);color:var(--text)}
 body{font-family:var(--sans);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
@@ -26,16 +29,25 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased;overscroll-behav
 .neb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;
   transform-origin:50% 48%;will-change:transform,opacity;user-select:none}
 .neb-b{mix-blend-mode:screen;opacity:0}
+/* La nebulosa de la apertura, en su proporción y con el centro de la nube donde el de las ondas (48 % del alto).
+   Sus bordes se funden con el fondo (transparencia de img/nebulosa-a.webp; una máscara CSS costaba fotogramas).
+   Al entrar en ella (app.js la escala) ya llena la pantalla. */
+.neb-a{inset:auto;left:calc(50% - var(--box) / 2);top:calc(48% - var(--box) * .6721);
+  width:var(--box);height:calc(var(--box) * 1.4144);object-fit:fill;transform-origin:50% 47.52%}
+
+/* Las ondas de texto del cartel: giran muy despacio, cada una en un sentido */
+.rings{position:absolute;z-index:3;left:calc(50% - var(--box) / 2);top:calc(48% - var(--box) / 2);
+  width:var(--box);height:var(--box);pointer-events:none;will-change:transform,opacity;transform-origin:50% 50%}
+.ring{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible}
+.ring-1{animation:giro 240s linear infinite}
+.ring-2{animation:giro 300s linear infinite reverse}
+.ring-3{animation:giro 360s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
 
 /* El espacio 3D donde viven los planos */
 .space{position:absolute;inset:0;perspective:900px;perspective-origin:50% 50%;pointer-events:none}
 .plane{position:absolute;left:50%;top:50%;margin:0;will-change:transform,opacity;opacity:0;
   transform:translate(-50%,-50%);text-align:center;backface-visibility:hidden}
-
-/* Cajas blancas: el gesto del cartel */
-.box{display:inline-block;background:var(--paper);color:#0b0a0c;font-family:var(--serif);
-  font-size:clamp(34px,9vw,92px);line-height:1;padding:.16em .42em .2em;white-space:nowrap;letter-spacing:-.005em}
-.box span{display:block}
 
 .say{font-family:var(--serif);font-size:clamp(30px,8vw,78px);line-height:1.04;color:var(--text);
   width:min(88vw,900px);text-wrap:balance;text-shadow:0 2px 30px rgba(0,0,0,.45)}
@@ -64,9 +76,9 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased;overscroll-behav
 .outro{position:absolute;top:0;left:0;width:100%;height:100%;z-index:5;display:flex;flex-direction:column;
   align-items:center;justify-content:center;padding:0 6vw;opacity:0;visibility:hidden;pointer-events:none;
   background:radial-gradient(75% 60% at 50% 50%,rgba(11,10,12,.8),rgba(11,10,12,.4))}
-.title{margin:0;display:flex;flex-direction:column;gap:clamp(10px,2vh,18px);font-weight:400;font-size:inherit}
-.title .box{align-self:flex-start;transform:translateX(-10%)}
-.title .box-2{align-self:flex-end;transform:translateX(8%)}
+/* El título con la letra de las ondas del cartel (Inter, mayúsculas espaciadas) */
+.title{margin:0 -.2em 0 0;font-family:var(--sans);font-weight:700;font-size:clamp(15px,4.4vw,34px);line-height:1.2;
+  letter-spacing:.2em;text-transform:uppercase;text-align:center;color:var(--text);text-shadow:0 2px 24px rgba(0,0,0,.5)}
 .slogan{margin:clamp(22px,4.5vh,44px) 0 0;font-family:var(--serif);font-size:clamp(30px,8.4vw,72px);line-height:1.1;
   color:var(--text);text-align:center;text-shadow:0 2px 24px rgba(0,0,0,.5)}
 /* «sentimos» con los colores de la nebulosa, en movimiento continuo */
@@ -90,5 +102,6 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased;overscroll-behav
 @media (prefers-reduced-motion: reduce){
   .hint-line{animation:none}
   .neb-b{display:none}
+  .ring{animation:none}
   .slogan em{animation:none}
 }

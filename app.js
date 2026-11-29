@@ -8,7 +8,7 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (id) => document.getElementById(id);
   const track = $('track'), nebA = $('nebA'), nebB = $('nebB'), dateEl = $('date'), hint = $('hint');
-  const wall = $('wall'), outro = $('outro'), eyeStage = $('eyeStage'), eyeBig = $('eyeBig');
+  const wall = $('wall'), outro = $('outro'), eyeStage = $('eyeStage'), eyeBig = $('eyeBig'), rings = $('rings');
   const canvas = $('stars');
   const ctx = canvas.getContext('2d');
 
@@ -137,7 +137,12 @@
     while (stars.length < n) stars.push(makeStar(true));
     stars.length = n;
     layoutWall(W, H);
+    // La nebulosa empieza en su tamaño de cartel (CSS) y al final de la entrada tiene que valer
+    // lo mismo que antes: 9 veces la imagen a pantalla completa ("cover").
+    nebEnd = (9 * Math.max(W, H * (NEB_W / NEB_H))) / (nebA.offsetWidth || W);
   }
+  const NEB_W = 1414, NEB_H = 2000;
+  let nebEnd = 9;
   // advance > 0: la cámara avanza (las estrellas vienen hacia ti); < 0: retrocede (se alejan hacia el centro).
   // Si la cámara va rápida, cada estrella deja una estela.
   let starsClear = false;
@@ -187,7 +192,7 @@
   let p = target();
   let prevP = p;
   let prevU = 1;
-  let last = { wall: '', outro: -1, starZ: '' };
+  let last = { wall: '', outro: -1, starZ: '', rings: '' };
 
   function render() {
     const tp = target();
@@ -217,10 +222,20 @@
       pl.el.style.transform = `translate3d(calc(-50% + ${pl.x}vw), calc(-50% + ${pl.y}vh), ${z.toFixed(1)}px)`;
     }
 
+    // Ondas del cartel: están delante de la nube, así que se abren y pasan antes que ella
+    const ro = reduce ? 1 - smooth(0.01, 0.04, p) : 1 - smooth(0.008, 0.05, p);
+    const rk = `${ro.toFixed(3)}|${p < 0.07 ? p.toFixed(5) : 'x'}`;
+    if (rk !== last.rings) {
+      last.rings = rk;
+      rings.style.visibility = ro > 0.002 ? 'visible' : 'hidden';
+      rings.style.opacity = ro.toFixed(3);
+      if (!reduce) rings.style.transform = `scale(${Math.exp(lerp(0, Math.log(5), smooth(0, 0.06, p))).toFixed(4)})`;
+    }
+
     // Nebulosa del cartel: se entra en ella al principio
     const e = smooth(0, 0.22, p);
     nebA.style.opacity = (1 - smooth(0.12, 0.22, p)).toFixed(3);
-    nebA.style.transform = reduce ? 'none' : `scale(${Math.exp(lerp(0, Math.log(9), e)).toFixed(4)}) rotate(${(14 * e).toFixed(2)}deg)`;
+    nebA.style.transform = reduce ? 'none' : `scale(${Math.exp(lerp(0, Math.log(nebEnd), e)).toFixed(4)}) rotate(${(14 * e).toFixed(2)}deg)`;
     if (!reduce) {
       const eB = smooth(0, 0.26, p);
       nebB.style.opacity = (0.45 * smooth(0.04, 0.12, p) * (1 - smooth(0.14, 0.24, p))).toFixed(3);
