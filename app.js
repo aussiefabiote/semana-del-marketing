@@ -29,6 +29,8 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  // La apertura responde desde el primer gesto (sin arranque lento): sale rápida y frena al final.
+  const easeOut = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return 1 - (1 - t) * (1 - t); };
 
   // ---- Planos
   const planes = [...document.querySelectorAll('.plane')].map((el) => ({
@@ -194,9 +196,12 @@
   let prevU = 1;
   let last = { wall: '', outro: -1, starZ: '', rings: '' };
 
-  function render() {
+  let lastT = performance.now();
+  function render(now) {
     const tp = target();
-    p = reduce ? tp : p + (tp - p) * 0.12;
+    // Suavizado igual a cualquier frecuencia de pantalla (60 o 120 Hz): 16 % del camino por cada 1/60 s
+    const dt = Math.min(64, Math.max(1, (now || performance.now()) - lastT)); lastT = now || performance.now();
+    p = reduce ? tp : p + (tp - p) * (1 - Math.pow(1 - 0.16, dt / 16.667));
     if (Math.abs(tp - p) < 0.00005) p = tp;
     const dp = p - prevP; prevP = p;
 
@@ -229,11 +234,16 @@
       last.rings = rk;
       rings.style.visibility = ro > 0.002 ? 'visible' : 'hidden';
       rings.style.opacity = ro.toFixed(3);
-      if (!reduce) rings.style.transform = `scale(${Math.exp(lerp(0, Math.log(5), smooth(0, 0.06, p))).toFixed(4)})`;
+      // Crecen poco (×1.4) y se apagan. Medido el 30/11: al crecer ×5 el navegador vuelve a decodificar las
+      // imágenes a más resolución (tirones de 50–80 ms al pasar por ×1,5 y ×3); a ×1.4 no.
+      if (!reduce) rings.style.transform = `scale(${Math.exp(lerp(0, Math.log(1.4), easeOut(0, 0.06, p))).toFixed(4)})`;
     }
 
-    // Nebulosa del cartel: se entra en ella al principio
-    const e = smooth(0, 0.22, p);
+    // Nebulosa del cartel: se entra en ella al principio (sale rápida: easeOut).
+    // OJO (medido el 30/11): NO ocultar nebA/nebB con visibility cuando se apagan. Al quitarlas, el
+    // navegador agrupa en una misma capa el ojo y el collage y el final pasa de 60 a ~47 fps con
+    // tirones de 150 ms. Con opacidad 0 no se dibujan y el final va a 60.
+    const e = easeOut(0, 0.22, p);
     nebA.style.opacity = (1 - smooth(0.12, 0.22, p)).toFixed(3);
     nebA.style.transform = reduce ? 'none' : `scale(${Math.exp(lerp(0, Math.log(nebEnd), e)).toFixed(4)}) rotate(${(14 * e).toFixed(2)}deg)`;
     if (!reduce) {
@@ -242,10 +252,14 @@
       nebB.style.transform = `scale(${Math.exp(lerp(Math.log(1.6), Math.log(16), eB)).toFixed(4)}) rotate(${(-24 * eB).toFixed(2)}deg) scaleX(-1)`;
     }
 
-    // Brillos de cada emoción
+    // Brillos de cada emoción (ocultos del todo cuando no se ven)
     for (const g of glows) {
       const r = Math.round(900 * Math.exp(-Math.pow((p - g.t) / 0.03, 2)));
-      if (r !== g.last) { g.last = r; g.el.style.opacity = (r / 1000).toFixed(3); }
+      if (r !== g.last) {
+        g.last = r;
+        g.el.style.visibility = r > 0 ? 'visible' : 'hidden';
+        if (r > 0) g.el.style.opacity = (r / 1000).toFixed(3);
+      }
     }
 
     // u = 1 dentro de la pupila (espacio oscuro con estrellas); 0 = collage entero

@@ -38,7 +38,7 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased;overscroll-behav
 /* Las ondas de texto del cartel: giran muy despacio, cada una en un sentido */
 .rings{position:absolute;z-index:3;left:calc(50% - var(--box) / 2);top:calc(48% - var(--box) / 2);
   width:var(--box);height:var(--box);pointer-events:none;will-change:transform,opacity;transform-origin:50% 50%}
-.ring{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible}
+.ring{position:absolute;top:0;left:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 .ring-1{animation:giro 240s linear infinite}
 .ring-2{animation:giro 300s linear infinite reverse}
 .ring-3{animation:giro 360s linear infinite}
@@ -89,7 +89,7 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased;overscroll-behav
 @keyframes arcoiris{to{background-position:200% 50%}}
 
 .date{position:absolute;z-index:6;left:20px;left:max(20px,5vw);bottom:24px;bottom:max(22px,4.5svh,env(safe-area-inset-bottom));
-  margin:0;font-family:var(--serif);font-size:clamp(22px,5.6vw,40px);color:var(--text);will-change:opacity}
+  margin:0;font-family:var(--serif);font-size:clamp(18px,4.5vw,32px);color:var(--text);will-change:opacity}
 
 .hint{position:absolute;z-index:6;right:20px;right:max(20px,5vw);bottom:28px;bottom:max(26px,5svh,env(safe-area-inset-bottom));margin:0;display:flex;align-items:center;gap:10px;
   font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);will-change:opacity;
@@ -98,10 +98,10 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased;overscroll-behav
   animation:drip 1.8s cubic-bezier(0.77,0,0.175,1) infinite;transform-origin:top}
 @keyframes drip{0%{transform:scaleY(0);opacity:1}60%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
 
-/* Móvil estrecho: la fecha «14 al 18 Diciembre 2026» ocupa casi todo el ancho; el aviso «desliza» sube encima de ella */
-@media (max-width:479px){
+/* Móvil muy estrecho (< 360 px): la fecha «14 al 18 Diciembre 2026» y el aviso «desliza» no caben en la misma línea; el aviso sube */
+@media (max-width:359px){
   .date{white-space:nowrap}
-  .hint{bottom:calc(max(22px,4.5vh) + 46px);bottom:calc(max(22px,4.5svh,env(safe-area-inset-bottom)) + 46px)}
+  .hint{bottom:calc(max(22px,4.5vh) + 40px);bottom:calc(max(22px,4.5svh,env(safe-area-inset-bottom)) + 40px)}
 }
 
 /* Movimiento reducido: sin viaje en profundidad, solo fundidos */
